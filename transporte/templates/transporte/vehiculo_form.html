@@ -1,0 +1,12 @@
+{% extends 'transporte/base.html' %}
+{% block content %}
+<h2>{% if object %}Editar{% else %}Nuevo{% endif %} Vehículo</h2>
+<form method="post" class="bg-white p-3 rounded shadow-sm" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'vehiculo_list' %}">Volver</a>
+    <button class="btn btn-success">Guardar</button>
+  </div>
+</form>
+{% endblock %}

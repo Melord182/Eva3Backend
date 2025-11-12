@@ -1,0 +1,33 @@
+{% extends 'transporte/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Rutas</h2>
+  <a class="btn btn-primary" href="{% url 'ruta_create' %}">Nueva</a>
+</div>
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Código</th><th>Origen</th><th>Destino</th><th>Tipo</th><th>Distancia (km)</th><th>Duración (h)</th><th class="text-end">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in object_list %}
+      <tr>
+        <td>{{ r.codigo }}</td>
+        <td>{{ r.origen }}</td>
+        <td>{{ r.destino }}</td>
+        <td>{{ r.get_tipo_transporte_display }}</td>
+        <td>{{ r.distancia_km }}</td>
+        <td>{{ r.duracion_estimada_h }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'ruta_update' r.id %}">Editar</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'ruta_delete' r.id %}">Eliminar</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-muted">Sin registros</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include 'transporte/includes/_pagination.html' %}
+{% endblock %}

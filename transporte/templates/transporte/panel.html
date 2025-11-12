@@ -1,0 +1,37 @@
+{% extends 'transporte/base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Panel de control</h1>
+<p class="text-muted">Bienvenido, <strong>{{ user.get_username }}</strong>. Resumen del sistema:</p>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Clientes</div>
+    <div class="display-6">{{ count_clientes }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Cargas</div>
+    <div class="display-6">{{ count_cargas }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Rutas</div>
+    <div class="display-6">{{ count_rutas }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Despachos</div>
+    <div class="display-6">{{ count_despachos }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Vehículos</div>
+    <div class="display-6">{{ count_vehiculos }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <div class="h6 text-muted">Aeronaves</div>
+    <div class="display-6">{{ count_aeronaves }}</div>
+  </div></div></div>
+</div>
+<hr class="my-4">
+<div class="d-flex gap-2">
+  <a href="{% url 'despacho_list' %}" class="btn btn-outline-primary">Ver despachos</a>
+  <a href="{% url 'ruta_list' %}" class="btn btn-outline-secondary">Gestionar rutas</a>
+  <a href="{% url 'carga_list' %}" class="btn btn-outline-success">Gestionar cargas</a>
+</div>
+{% endblock %}
