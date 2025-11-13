@@ -1,0 +1,74 @@
+{% extends "transporte/base.html" %}
+{% block title %}{% if object %}Editar usuario{% else %}Crear usuario{% endif %}{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">{% if object %}Editar usuario{% else %}Crear usuario{% endif %}</h2>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="row g-3">
+    <!-- Si usas crispy forms, podrías hacer {{ form|crispy }} -->
+    {{ form.non_field_errors }}
+
+    <div class="col-md-6">
+      <label class="form-label">Username</label>
+      {{ form.username|add_class:"form-control" }}
+      {{ form.username.errors }}
+    </div>
+
+    {% if form.email %}
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      {{ form.email|add_class:"form-control" }}
+      {{ form.email.errors }}
+    </div>
+    {% endif %}
+
+    {% if form.first_name %}
+    <div class="col-md-6">
+      <label class="form-label">Nombre</label>
+      {{ form.first_name|add_class:"form-control" }}
+      {{ form.first_name.errors }}
+    </div>
+    {% endif %}
+
+    {% if form.last_name %}
+    <div class="col-md-6">
+      <label class="form-label">Apellido</label>
+      {{ form.last_name|add_class:"form-control" }}
+      {{ form.last_name.errors }}
+    </div>
+    {% endif %}
+
+    {% if form.password1 %}
+    <div class="col-md-6">
+      <label class="form-label">Contraseña</label>
+      {{ form.password1|add_class:"form-control" }}
+      {{ form.password1.errors }}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Confirmar contraseña</label>
+      {{ form.password2|add_class:"form-control" }}
+      {{ form.password2.errors }}
+    </div>
+    {% endif %}
+
+    <div class="col-md-6">
+      <label class="form-label">Activo</label><br>
+      {{ form.is_active }}
+      {{ form.is_active.errors }}
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Staff</label><br>
+      {{ form.is_staff }}
+      {{ form.is_staff.errors }}
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-success" type="submit">Guardar</button>
+    <a class="btn btn-secondary" href="{% url 'user_list' %}">Volver</a>
+  </div>
+</form>
+{% endblock %}

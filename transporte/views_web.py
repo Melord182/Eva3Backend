@@ -1,24 +1,33 @@
+# transporte/views_web.py
 from django.urls import reverse_lazy
-from django.views.generic import TemplateView, ListView, CreateView, UpdateView, DeleteView, View
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth import logout
-from django.shortcuts import redirect, render
+from django.views.generic import TemplateView, ListView, CreateView, UpdateView, DeleteView
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth import get_user_model
+from django.shortcuts import redirect
+
+from .forms import CustomUserCreationForm, CustomUserChangeForm
 from .models import (
     Cliente, Carga, Vehiculo, Aeronave,
     Conductor, Piloto, Ruta, Despacho
 )
 
+# =======================
 # Home: si estás logueado, manda al panel
+# =======================
 class HomeView(TemplateView):
     template_name = "transporte/home.html"
+
     def get(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             return redirect("panel")
         return super().get(request, *args, **kwargs)
 
+# =======================
 # Panel con contadores
+# =======================
 class PanelView(LoginRequiredMixin, TemplateView):
     template_name = "transporte/panel.html"
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx.update({
@@ -31,24 +40,10 @@ class PanelView(LoginRequiredMixin, TemplateView):
         })
         return ctx
 
-# ---- Logout implementado aquí ----
-class LogoutPageView(View):
-    """
-    Cierra sesión y muestra la página logout.html.
-    Acepta GET y POST para comodidad (puedes forzar POST si quieres).
-    """
-    template_name = "transporte/logout.html"
-
-    def get(self, request, *args, **kwargs):
-        logout(request)
-        return render(request, self.template_name)
-
-    def post(self, request, *args, **kwargs):
-        logout(request)
-        return render(request, self.template_name)
-
+# =======================
 # Base para listados con paginación
-class BaseListView(ListView):
+# =======================
+class BaseListView(LoginRequiredMixin, ListView):
     paginate_by = 10
 
 # =======================
@@ -242,3 +237,36 @@ class DespachoDelete(LoginRequiredMixin, DeleteView):
     model = Despacho
     template_name = "transporte/confirm_delete.html"
     success_url = reverse_lazy("despacho_list")
+
+# =======================
+# Gestión de Usuarios (solo staff/superuser)
+# =======================
+User = get_user_model()
+
+class StaffRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
+
+class UserList(LoginRequiredMixin, StaffRequiredMixin, ListView):
+    model = User
+    template_name = "transporte/user_list.html"
+    context_object_name = "users"
+    paginate_by = 10
+    ordering = ["username"]
+
+class UserCreate(LoginRequiredMixin, StaffRequiredMixin, CreateView):
+    model = User
+    form_class = CustomUserCreationForm
+    template_name = "transporte/user_form.html"
+    success_url = reverse_lazy("user_list")
+
+class UserUpdate(LoginRequiredMixin, StaffRequiredMixin, UpdateView):
+    model = User
+    form_class = CustomUserChangeForm
+    template_name = "transporte/user_form.html"
+    success_url = reverse_lazy("user_list")
+
+class UserDelete(LoginRequiredMixin, StaffRequiredMixin, DeleteView):
+    model = User
+    template_name = "transporte/confirm_delete.html"
+    success_url = reverse_lazy("user_list")
